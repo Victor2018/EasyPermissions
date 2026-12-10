@@ -47,18 +47,29 @@ object EasyPermissions {
         fun onRationaleDenied(requestCode: Int)
     }
 
-    fun hasStoragePermission(context: Context?): Boolean {
-        var hasWritePermission = hasPermissions(context, Manifest.permission.WRITE_EXTERNAL_STORAGE)
-        var hasReadPermission = hasPermissions(context, Manifest.permission.READ_EXTERNAL_STORAGE)
-        var hasReadImages = hasPermissions(context, Manifest.permission.READ_MEDIA_IMAGES)
-        var hasReadAudio = hasPermissions(context, Manifest.permission.READ_MEDIA_AUDIO)
-        var hasReadVideo = hasPermissions(context, Manifest.permission.READ_MEDIA_VIDEO)
+    /**
+     * @param android13MediaType 0: all,1:images, 2:audio, 3:video
+     */
+    fun hasStoragePermission(context: Context?,android13MediaType: Int? = 0): Boolean {
+        val hasWritePermission = hasPermissions(context, Manifest.permission.WRITE_EXTERNAL_STORAGE)
+        val hasReadPermission = hasPermissions(context, Manifest.permission.READ_EXTERNAL_STORAGE)
+        val hasReadImages = hasPermissions(context, Manifest.permission.READ_MEDIA_IMAGES)
+        val hasReadAudio = hasPermissions(context, Manifest.permission.READ_MEDIA_AUDIO)
+        val hasReadVideo = hasPermissions(context, Manifest.permission.READ_MEDIA_VIDEO)
 
-        var hasRWPermission = hasWritePermission && hasReadPermission
+        val hasRWPermission = hasWritePermission && hasReadPermission
 
         var has13ReadPermission = false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            has13ReadPermission = hasReadImages && hasReadAudio && hasReadVideo
+            if (android13MediaType == 1) {
+                has13ReadPermission = hasReadImages
+            } else if (android13MediaType == 2) {
+                has13ReadPermission = hasReadAudio
+            } else if (android13MediaType == 3) {
+                has13ReadPermission = hasReadVideo
+            } else {
+                has13ReadPermission = hasReadImages && hasReadAudio && hasReadVideo
+            }
         }
 
         var isExternalStorageManager = false
@@ -72,17 +83,29 @@ object EasyPermissions {
         return hasRWPermission || isExternalStorageManager || has13ReadPermission
     }
 
+    /**
+     * @param android13MediaType 0: all,1:images, 2:audio, 3:video
+     */
     fun requestStoragePermission(host: Activity,
                                  rationale: String,
-                                 requestCode: Int) {
+                                 requestCode: Int,
+                                 android13MediaType: Int? = 0) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val android13Permissions = when (android13MediaType) {
+                1 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
+                2 -> arrayOf(Manifest.permission.READ_MEDIA_AUDIO)
+                3 -> arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
+                else -> arrayOf(
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_AUDIO,
+                    Manifest.permission.READ_MEDIA_VIDEO
+                )
+            }
             requestPermissions(
                 host,
                 rationale,
                 requestCode,
-                Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.READ_MEDIA_AUDIO,
-                Manifest.permission.READ_MEDIA_VIDEO
+                *android13Permissions
             )
         } else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.R) {
             requestPermissions(
@@ -102,17 +125,29 @@ object EasyPermissions {
         }
     }
 
+    /**
+     * @param android13MediaType 0: all,1:images, 2:audio, 3:video
+     */
     fun requestStoragePermission(host: Fragment,
                                  rationale: String,
-                                 requestCode: Int) {
+                                 requestCode: Int,
+                                 android13MediaType: Int? = 0) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val android13Permissions = when (android13MediaType) {
+                1 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
+                2 -> arrayOf(Manifest.permission.READ_MEDIA_AUDIO)
+                3 -> arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
+                else -> arrayOf(
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_AUDIO,
+                    Manifest.permission.READ_MEDIA_VIDEO
+                )
+            }
             requestPermissions(
                 host,
                 rationale,
                 requestCode,
-                Manifest.permission.READ_MEDIA_IMAGES,
-                Manifest.permission.READ_MEDIA_AUDIO,
-                Manifest.permission.READ_MEDIA_VIDEO
+                *android13Permissions
             )
         } else if (Build.VERSION.SDK_INT == Build.VERSION_CODES.R) {
             requestPermissions(

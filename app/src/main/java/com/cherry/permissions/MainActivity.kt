@@ -84,11 +84,18 @@ class MainActivity : AppCompatActivity(),OnClickListener, EasyPermissions.Permis
 
     @AfterPermissionGranted(REQUEST_CODE_CAMERA_PERMISSION)
     private fun requestPermissionCamera() {
+        Log.e(TAG,"requestPermissionCamera()......")
         if (hasCameraPermission()) {
             // Have permission, do things!
             showMessage(binding.root,"AfterPermissionGranted you have Camera permission,you can take photo")
         } else {
             // Ask for one permission
+            val somePermissionPermanentlyDenied = EasyPermissions.somePermissionPermanentlyDenied(this, listOf(Manifest.permission.CAMERA))
+            val somePermissionDenied = EasyPermissions.somePermissionDenied(this, Manifest.permission.CAMERA)
+
+            Log.e(TAG,"requestPermissionCamera-somePermissionPermanentlyDenied = $somePermissionPermanentlyDenied")
+            Log.e(TAG,"requestPermissionCamera-somePermissionDenied = $somePermissionDenied")
+
             EasyPermissions.requestPermissions(
                 this,
                 getString(com.cherry.permissions.lib.R.string.permission_camera_rationale_message),
@@ -238,10 +245,12 @@ class MainActivity : AppCompatActivity(),OnClickListener, EasyPermissions.Permis
     // ============================================================================================
 
     override fun onRationaleAccepted(requestCode: Int) {
-        Log.d(TAG, getString(com.cherry.permissions.lib.R.string.log_permission_rationale_accepted, requestCode))
+        Log.e(TAG,"requestPermissionCamera-onRationaleAccepted")
+        Log.e(TAG, getString(com.cherry.permissions.lib.R.string.log_permission_rationale_accepted, requestCode))
     }
 
     override fun onRationaleDenied(requestCode: Int) {
-        Log.d(TAG, getString(com.cherry.permissions.lib.R.string.log_permission_rationale_denied, requestCode))
+        Log.e(TAG,"requestPermissionCamera-onRationaleDenied")
+        Log.e(TAG, getString(com.cherry.permissions.lib.R.string.log_permission_rationale_denied, requestCode))
     }
 }
