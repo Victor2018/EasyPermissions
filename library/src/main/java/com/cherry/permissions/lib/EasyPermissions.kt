@@ -48,7 +48,7 @@ object EasyPermissions {
     }
 
     /**
-     * @param android13MediaType 0: all,1:images, 2:audio, 3:video
+     * @param android13MediaType 0: all,1:images, 2:audio, 3:video,4: images & video
      */
     fun hasStoragePermission(context: Context?,android13MediaType: Int? = 0): Boolean {
         val hasWritePermission = hasPermissions(context, Manifest.permission.WRITE_EXTERNAL_STORAGE)
@@ -67,6 +67,8 @@ object EasyPermissions {
                 has13ReadPermission = hasReadAudio
             } else if (android13MediaType == 3) {
                 has13ReadPermission = hasReadVideo
+            } else if (android13MediaType == 4) {
+                has13ReadPermission = hasReadImages && hasReadVideo
             } else {
                 has13ReadPermission = hasReadImages && hasReadAudio && hasReadVideo
             }
@@ -84,7 +86,7 @@ object EasyPermissions {
     }
 
     /**
-     * @param android13MediaType 0: all,1:images, 2:audio, 3:video
+     * @param android13MediaType 0: all,1:images, 2:audio, 3:video,4: images & video
      */
     fun requestStoragePermission(host: Activity,
                                  rationale: String,
@@ -95,6 +97,9 @@ object EasyPermissions {
                 1 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
                 2 -> arrayOf(Manifest.permission.READ_MEDIA_AUDIO)
                 3 -> arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
+                4 -> arrayOf(
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO)
                 else -> arrayOf(
                     Manifest.permission.READ_MEDIA_IMAGES,
                     Manifest.permission.READ_MEDIA_AUDIO,
@@ -126,7 +131,7 @@ object EasyPermissions {
     }
 
     /**
-     * @param android13MediaType 0: all,1:images, 2:audio, 3:video
+     * @param android13MediaType 0: all,1:images, 2:audio, 3:video,4: images & video
      */
     fun requestStoragePermission(host: Fragment,
                                  rationale: String,
@@ -137,6 +142,9 @@ object EasyPermissions {
                 1 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES)
                 2 -> arrayOf(Manifest.permission.READ_MEDIA_AUDIO)
                 3 -> arrayOf(Manifest.permission.READ_MEDIA_VIDEO)
+                4 -> arrayOf(
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO)
                 else -> arrayOf(
                     Manifest.permission.READ_MEDIA_IMAGES,
                     Manifest.permission.READ_MEDIA_AUDIO,
